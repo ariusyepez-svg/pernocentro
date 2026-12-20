@@ -1,0 +1,45 @@
+"""Punto de entrada: python main.py"""
+import sys
+
+from PySide6.QtWidgets import QApplication
+
+from app.data.inicializar import inicializar_base
+from app.logic import auth
+from app.ui.login import LoginWindow
+from app.ui.menu_principal import MenuPrincipal
+
+
+class Aplicacion:
+    def __init__(self):
+        self.login = None
+        self.menu = None
+
+    def mostrar_login(self):
+        self.login = LoginWindow()
+        self.login.login_exitoso.connect(self.abrir_menu)
+        self.login.show()
+
+    def abrir_menu(self, usuario):
+        self.menu = MenuPrincipal(usuario)
+        self.menu.cerrar_sesion.connect(self.volver_al_login)
+        self.menu.show()
+        self.login.close()
+
+    def volver_al_login(self):
+        auth.cerrar_sesion()
+        menu_anterior = self.menu
+        self.mostrar_login()          # se muestra primero para que la app no se cierre
+        menu_anterior.close()
+        self.menu = None
+
+
+def main():
+    inicializar_base()  # crea la base y el usuario admin si hace falta
+    app = QApplication(sys.argv)
+    aplicacion = Aplicacion()
+    aplicacion.mostrar_login()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
