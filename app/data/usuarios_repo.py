@@ -14,3 +14,11 @@ def obtener_por_nombre(nombre_usuario):
         return dict(fila) if fila else None
     finally:
         conn.close()
+
+def listar(conn):
+    """Todos los usuarios (sin la contraseña), ordenados por nombre de usuario."""
+    filas = conn.execute(
+        "SELECT id, nombre_usuario, nombre_completo, rol, activo "
+        "FROM usuarios ORDER BY nombre_usuario"
+    )
+    return [dict(fila) for fila in filas]

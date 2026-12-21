@@ -281,6 +281,10 @@ class InventarioWidget(QWidget):
         self.tabla.itemSelectionChanged.connect(self._actualizar_botones)
         self.cargar_productos()
 
+    def showEvent(self, evento):
+        super().showEvent(evento)
+        self.cargar_productos()
+
     # ---------- utilidades ----------
     def _categorias(self):
         try:

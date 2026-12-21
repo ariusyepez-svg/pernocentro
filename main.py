@@ -22,7 +22,7 @@ class Aplicacion:
     def abrir_menu(self, usuario):
         self.menu = MenuPrincipal(usuario)
         self.menu.cerrar_sesion.connect(self.volver_al_login)
-        self.menu.show()
+        self.menu.showMaximized()
         self.login.close()
 
     def volver_al_login(self):

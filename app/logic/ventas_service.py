@@ -5,7 +5,7 @@ movimientos de salida en UNA sola transacción: si algo falla, no se guarda nada
 """
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.data import productos_repo, ventas_repo
+from app.data import productos_repo, usuarios_repo, ventas_repo
 from app.data.conexion import obtener_conexion
 from app.logic.permisos import exigir_permiso
 
@@ -101,5 +101,42 @@ def registrar_venta(usuario, items):
                     usuario["id"], f"venta {venta_id}",
                 )
         return {"venta_id": venta_id, "total": total}
+    finally:
+        conn.close()
+
+
+
+def obtener_boleta(usuario, venta_id):
+    """Datos para imprimir la boleta de una venta: fecha, vendedor, total e items."""
+    exigir_permiso(usuario["rol"], "registrar_venta")
+    conn = obtener_conexion()
+    try:
+        boleta = ventas_repo.obtener_cabecera(conn, venta_id)
+        if boleta is None:
+            raise ErrorVenta("La venta no existe.")
+        boleta["items"] = ventas_repo.listar_detalle(conn, venta_id)
+        return boleta
+    finally:
+        conn.close()
+
+
+def listar_ventas(usuario, desde=None, hasta=None, usuario_id=None):
+    """Historial de ventas (solo admin). Fechas 'AAAA-MM-DD'; usuario_id filtra por vendedor."""
+    exigir_permiso(usuario["rol"], "historial_ventas")
+    if desde and hasta and desde > hasta:
+        raise ErrorVenta("La fecha «Desde» no puede ser posterior a «Hasta».")
+    conn = obtener_conexion()
+    try:
+        return ventas_repo.listar_ventas(conn, desde, hasta, usuario_id)
+    finally:
+        conn.close()
+
+
+def listar_vendedores(usuario):
+    """Usuarios del sistema, para el filtro del historial (solo admin)."""
+    exigir_permiso(usuario["rol"], "historial_ventas")
+    conn = obtener_conexion()
+    try:
+        return usuarios_repo.listar(conn)
     finally:
         conn.close()
