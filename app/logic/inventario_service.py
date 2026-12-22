@@ -167,3 +167,18 @@ def eliminar_producto(usuario, producto_id):
             productos_repo.dar_de_baja(conn, producto_id)
     finally:
         conn.close()
+
+
+def stock_critico(usuario):
+    """Productos con stock en el mínimo o por debajo (solo admin), los más urgentes primero."""
+    exigir_permiso(usuario["rol"], "reportes")
+    conn = obtener_conexion()
+    try:
+        productos = productos_repo.listar(conn)
+    finally:
+        conn.close()
+    criticos = [p for p in productos if es_stock_bajo(p)]
+    for p in criticos:
+        p["estado"] = "Agotado" if p["stock"] <= 0 else "Bajo"
+    criticos.sort(key=lambda p: (p["stock"] - p["stock_minimo"], p["codigo"]))
+    return criticos

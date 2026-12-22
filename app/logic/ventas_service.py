@@ -5,7 +5,7 @@ movimientos de salida en UNA sola transacción: si algo falla, no se guarda nada
 """
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.data import productos_repo, usuarios_repo, ventas_repo
+from app.data import productos_repo, reportes_repo, usuarios_repo, ventas_repo
 from app.data.conexion import obtener_conexion
 from app.logic.permisos import exigir_permiso
 
@@ -104,8 +104,6 @@ def registrar_venta(usuario, items):
     finally:
         conn.close()
 
-
-
 def obtener_boleta(usuario, venta_id):
     """Datos para imprimir la boleta de una venta: fecha, vendedor, total e items."""
     exigir_permiso(usuario["rol"], "registrar_venta")
@@ -140,3 +138,67 @@ def listar_vendedores(usuario):
         return usuarios_repo.listar(conn)
     finally:
         conn.close()
+
+
+# ---------- reportes (solo admin) ----------
+FORMATOS_PERIODO = {"dia": "%Y-%m-%d", "mes": "%Y-%m"}
+
+
+def _preparar_reporte(usuario, desde, hasta, agrupar=None):
+    """Valida permiso, fechas y agrupación. Devuelve el formato de periodo."""
+    exigir_permiso(usuario["rol"], "reportes")
+    if not desde or not hasta:
+        raise ErrorVenta("Indica las fechas «Desde» y «Hasta».")
+    if desde > hasta:
+        raise ErrorVenta("La fecha «Desde» no puede ser posterior a «Hasta».")
+    if agrupar is None:
+        return None
+    if agrupar not in FORMATOS_PERIODO:
+        raise ErrorVenta("La agrupación debe ser por día o por mes.")
+    return FORMATOS_PERIODO[agrupar]
+
+
+def reporte_ventas_por_periodo(usuario, desde, hasta, agrupar="dia"):
+    """{'filas': [{periodo, cantidad_ventas, total}], 'total_ventas', 'total_importe'}."""
+    formato = _preparar_reporte(usuario, desde, hasta, agrupar)
+    conn = obtener_conexion()
+    try:
+        filas = reportes_repo.ventas_por_periodo(conn, desde, hasta, formato)
+    finally:
+        conn.close()
+    return {
+        "filas": filas,
+        "total_ventas": sum(f["cantidad_ventas"] for f in filas),
+        "total_importe": calcular_total(f["total"] for f in filas),
+    }
+
+
+def reporte_productos_mas_vendidos(usuario, desde, hasta, categoria=None):
+    """{'filas': [{codigo, nombre, categoria, unidades, importe}], 'total_unidades', 'total_importe'}."""
+    _preparar_reporte(usuario, desde, hasta)
+    conn = obtener_conexion()
+    try:
+        filas = reportes_repo.productos_mas_vendidos(conn, desde, hasta, categoria)
+    finally:
+        conn.close()
+    return {
+        "filas": filas,
+        "total_unidades": sum(f["unidades"] for f in filas),
+        "total_importe": calcular_total(f["importe"] for f in filas),
+    }
+
+
+def reporte_ganancias_por_periodo(usuario, desde, hasta, agrupar="dia"):
+    """{'filas': [{periodo, ingresos, costo, ganancia}], 'ingresos', 'costo', 'ganancia'}."""
+    formato = _preparar_reporte(usuario, desde, hasta, agrupar)
+    conn = obtener_conexion()
+    try:
+        filas = reportes_repo.ganancias_por_periodo(conn, desde, hasta, formato)
+    finally:
+        conn.close()
+    return {
+        "filas": filas,
+        "ingresos": calcular_total(f["ingresos"] for f in filas),
+        "costo": calcular_total(f["costo"] for f in filas),
+        "ganancia": calcular_total(f["ganancia"] for f in filas),
+    }

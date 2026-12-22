@@ -1,6 +1,7 @@
 """Punto de entrada: python main.py"""
 import sys
 
+from PySide6.QtCore import QLibraryInfo, QTranslator
 from PySide6.QtWidgets import QApplication
 
 from app.data.inicializar import inicializar_base
@@ -36,6 +37,13 @@ class Aplicacion:
 def main():
     inicializar_base()  # crea la base y el usuario admin si hace falta
     app = QApplication(sys.argv)
+
+    # Botones estándar de Qt (Sí / No / Aceptar / Cancelar) en español
+    traductor = QTranslator()
+    carpeta = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    if traductor.load("qtbase_es", carpeta):
+        app.installTranslator(traductor)
+
     aplicacion = Aplicacion()
     aplicacion.mostrar_login()
     sys.exit(app.exec())
