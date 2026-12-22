@@ -5,3 +5,8 @@ venv/
 *.respaldo
 .github/
 respaldos/
+pernocentro.db
+build/
+dist/
+instalador_salida/
+*.spec

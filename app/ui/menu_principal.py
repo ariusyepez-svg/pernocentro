@@ -8,12 +8,14 @@ nombre_completo y rol) en su constructor: MiPantalla(usuario).
 import importlib
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QListWidget, QMainWindow, QPushButton,
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from app.logic.permisos import tiene_permiso
+from app.ui.estilo import RUTA_LOGO
 
 # (texto del menú, permiso requerido, módulo de la pantalla, clase de la pantalla)
 OPCIONES = [
@@ -40,7 +42,7 @@ class MenuPrincipal(QMainWindow):
     def __init__(self, usuario):
         super().__init__()
         self.usuario = usuario
-        self.setWindowTitle("Pernocentro Enmanuel")
+        self.setWindowTitle("Pernocentro Emanuel")
         self.resize(1100, 720)
 
         # Solo las opciones que el rol puede usar
@@ -49,7 +51,12 @@ class MenuPrincipal(QMainWindow):
 
         nombre = usuario.get("nombre_completo") or usuario["nombre_usuario"]
         lbl_usuario = QLabel(f"Usuario: {nombre}\nRol: {usuario['rol']}")
-        lbl_usuario.setStyleSheet("font-weight: bold;")
+        lbl_usuario.setObjectName("usuario")
+
+        logo = QLabel()
+        logo.setAlignment(Qt.AlignCenter)
+        logo.setPixmap(QPixmap(RUTA_LOGO).scaled(
+            190, 190, Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
         self.lista = QListWidget()
         for texto, _permiso, _modulo, _clase in self._opciones:
@@ -59,18 +66,22 @@ class MenuPrincipal(QMainWindow):
         btn_salir.clicked.connect(self.cerrar_sesion.emit)
 
         barra = QVBoxLayout()
+        barra.addWidget(logo)
         barra.addWidget(lbl_usuario)
         barra.addWidget(self.lista)
         barra.addWidget(btn_salir)
         contenedor_barra = QWidget()
+        contenedor_barra.setObjectName("barra")
+        contenedor_barra.setAttribute(Qt.WA_StyledBackground, True)
         contenedor_barra.setLayout(barra)
-        contenedor_barra.setFixedWidth(210)
+        contenedor_barra.setFixedWidth(220)
 
         self.pila = QStackedWidget()
         self.pila.addWidget(_marcador("Bienvenido"))
 
         central = QWidget()
         disposicion = QHBoxLayout(central)
+        disposicion.setContentsMargins(0, 0, 8, 0)
         disposicion.addWidget(contenedor_barra)
         disposicion.addWidget(self.pila, 1)
         self.setCentralWidget(central)

@@ -1,13 +1,15 @@
 """Pantalla de inicio de sesión."""
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QFormLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget,
 )
 
 from app.logic import auth
+from app.ui.estilo import RUTA_LOGO
 
 ESTILO_NORMAL = ""
-ESTILO_ERROR = "border: 1px solid #b3261e;"
+ESTILO_ERROR = "border: 2px solid #ff5252;"
 
 
 class LoginWindow(QWidget):
@@ -17,12 +19,15 @@ class LoginWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Pernocentro Enmanuel - Iniciar sesión")
-        self.setFixedWidth(360)
+        self.setWindowTitle("Pernocentro Emanuel - Iniciar sesión")
+        self.setObjectName("login")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setFixedWidth(380)
 
-        titulo = QLabel("Pernocentro Enmanuel")
-        titulo.setAlignment(Qt.AlignCenter)
-        titulo.setStyleSheet("font-size: 18pt; font-weight: bold;")
+        logo = QLabel()
+        logo.setAlignment(Qt.AlignCenter)
+        logo.setPixmap(QPixmap(RUTA_LOGO).scaled(
+            300, 300, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         subtitulo = QLabel("Inicia sesión para continuar")
         subtitulo.setAlignment(Qt.AlignCenter)
 
@@ -37,7 +42,7 @@ class LoginWindow(QWidget):
         formulario.addRow("Contraseña:", self.txt_contrasena)
 
         self.lbl_error = QLabel("")
-        self.lbl_error.setStyleSheet("color: #b3261e;")
+        self.lbl_error.setObjectName("error")
         self.lbl_error.setWordWrap(True)
         self.lbl_error.setAlignment(Qt.AlignCenter)
 
@@ -47,7 +52,7 @@ class LoginWindow(QWidget):
         disposicion = QVBoxLayout(self)
         disposicion.setContentsMargins(24, 24, 24, 24)
         disposicion.setSpacing(12)
-        disposicion.addWidget(titulo)
+        disposicion.addWidget(logo)
         disposicion.addWidget(subtitulo)
         disposicion.addLayout(formulario)
         disposicion.addWidget(self.lbl_error)

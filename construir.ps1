@@ -1,0 +1,3 @@
+# Crea dist\Pernocentro.exe  (ejecutar con el venv activado)
+pip install pyinstaller
+pyinstaller --noconfirm --clean --onefile --windowed --name Pernocentro --icon app\recursos\icono.ico --hidden-import app.ui.inventario --hidden-import app.ui.ventas --hidden-import app.ui.historial_ventas --hidden-import app.ui.reportes --hidden-import app.ui.usuarios --hidden-import app.ui.respaldo --add-data "app\data\esquema.sql;app\data" --add-data "app\recursos;app\recursos" main.py

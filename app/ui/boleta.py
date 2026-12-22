@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QTextBrowser, QVBoxLayout,
 )
 
-NEGOCIO = "PERNOCENTRO ENMANUEL"
+NEGOCIO = "PERNOCENTRO EMANUEL"
 
 
 def numero_boleta(venta_id):

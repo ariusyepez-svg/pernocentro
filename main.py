@@ -2,10 +2,12 @@
 import sys
 
 from PySide6.QtCore import QLibraryInfo, QTranslator
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from app.data.inicializar import inicializar_base
 from app.logic import auth
+from app.ui.estilo import RUTA_ICONO, aplicar_estilo
 from app.ui.login import LoginWindow
 from app.ui.menu_principal import MenuPrincipal
 
@@ -36,7 +38,13 @@ class Aplicacion:
 
 def main():
     inicializar_base()  # crea la base y el usuario admin si hace falta
+    if sys.platform == "win32":  # para que la barra de tareas muestre nuestro ícono
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("pernocentro.app")
+
     app = QApplication(sys.argv)
+    app.setWindowIcon(QIcon(RUTA_ICONO))
+    aplicar_estilo(app)
 
     # Botones estándar de Qt (Sí / No / Aceptar / Cancelar) en español
     traductor = QTranslator()
