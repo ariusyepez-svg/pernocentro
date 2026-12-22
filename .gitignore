@@ -4,3 +4,4 @@ venv/
 .aider*
 *.respaldo
 .github/
+respaldos/
