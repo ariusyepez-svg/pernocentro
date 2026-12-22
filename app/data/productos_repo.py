@@ -91,3 +91,26 @@ def insertar_movimiento(conn, producto_id, tipo, cantidad, usuario_id, referenci
         "VALUES (?, ?, ?, datetime('now', 'localtime'), ?, ?)",
         (producto_id, tipo, cantidad, usuario_id, referencia),
     )
+
+def listar_entradas(conn, desde, hasta, filtro=""):
+    """Entradas de stock (incluye el stock inicial), de la más reciente a la más antigua.
+
+    desde / hasta: fechas 'AAAA-MM-DD' (ambas incluidas).
+    filtro: texto que se busca en el código o el nombre del producto.
+    """
+    sql = (
+        "SELECT m.id, m.fecha, p.codigo, p.nombre, m.cantidad, m.referencia, "
+        "u.nombre_usuario, u.nombre_completo "
+        "FROM movimientos_inventario m "
+        "JOIN productos p ON p.id = m.producto_id "
+        "JOIN usuarios u ON u.id = m.usuario_id "
+        "WHERE m.tipo = 'entrada' AND date(m.fecha) >= ? AND date(m.fecha) <= ?"
+    )
+    parametros = [desde, hasta]
+    filtro = (filtro or "").strip()
+    if filtro:
+        patron = "%" + filtro.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        sql += " AND (p.codigo LIKE ? ESCAPE '\\' OR p.nombre LIKE ? ESCAPE '\\')"
+        parametros += [patron, patron]
+    sql += " ORDER BY m.fecha DESC, m.id DESC"
+    return [dict(fila) for fila in conn.execute(sql, parametros)]

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from app.logic import inventario_service
 from app.logic.inventario_service import ErrorInventario
 from app.logic.permisos import PermisoDenegado, tiene_permiso
+from app.ui.historial_entradas import HistorialEntradasDialog
 
 COLOR_STOCK_BAJO = QColor("#FFE0B2")
 COLOR_TEXTO = QColor("#000000")
@@ -239,6 +240,9 @@ class InventarioWidget(QWidget):
             self.btn_entrada = QPushButton("Registrar entrada de stock")
             self.btn_entrada.clicked.connect(self._registrar_entrada)
             fila_botones.addWidget(self.btn_entrada)
+            self.btn_historial = QPushButton("Historial de entradas")
+            self.btn_historial.clicked.connect(self._ver_historial_entradas)
+            fila_botones.addWidget(self.btn_historial)    
         if tiene_permiso(rol, "editar_eliminar_producto"):
             self.btn_editar = QPushButton("Editar producto")
             self.btn_editar.clicked.connect(self._editar_producto)
@@ -380,6 +384,12 @@ class InventarioWidget(QWidget):
         self.formulario.txt_codigo.setFocus()
         self.txt_buscar.clear()  # para que el producto nuevo se vea en la tabla
         self.cargar_productos()
+
+    def _ver_historial_entradas(self):
+        """Abre el historial; si hay un producto seleccionado, lo filtra por ese producto."""
+        producto = self._producto_seleccionado()
+        filtro = producto["codigo"] if producto else ""
+        HistorialEntradasDialog(self.usuario, filtro, self).exec()
 
     def _registrar_entrada(self):
         producto = self._producto_seleccionado()

@@ -182,3 +182,25 @@ def stock_critico(usuario):
         p["estado"] = "Agotado" if p["stock"] <= 0 else "Bajo"
     criticos.sort(key=lambda p: (p["stock"] - p["stock_minimo"], p["codigo"]))
     return criticos
+
+
+def listar_entradas(usuario, desde, hasta, filtro=""):
+    """Historial de entradas de stock entre dos fechas 'AAAA-MM-DD'.
+
+    Devuelve {'filas': [...], 'total_entradas': n, 'total_unidades': n}.
+    """
+    exigir_permiso(usuario["rol"], "consultar_stock")
+    if not desde or not hasta:
+        raise ErrorInventario("Indica las fechas «Desde» y «Hasta».")
+    if desde > hasta:
+        raise ErrorInventario("La fecha «Desde» no puede ser posterior a «Hasta».")
+    conn = obtener_conexion()
+    try:
+        filas = productos_repo.listar_entradas(conn, desde, hasta, filtro)
+    finally:
+        conn.close()
+    return {
+        "filas": filas,
+        "total_entradas": len(filas),
+        "total_unidades": sum(f["cantidad"] for f in filas),
+    }
